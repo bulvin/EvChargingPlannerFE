@@ -1,3 +1,4 @@
+import { ChargerCalendar } from './features/charger-calendar'
 import { ReservationsScreen } from './features/reservations'
 import { SignInForm, useAuth } from './features/auth'
 import { CreateReservationForm } from './features/create-reservation'
@@ -9,6 +10,7 @@ import { Navigation, type Screen } from './navigation/Navigation'
 
 export default function App() {
     const auth = useAuth()
+    const [calendarVersion, setCalendarVersion] = useState(0)
     const [screen, setScreen] = useState<Screen>('energy-mix')
     const [returnChargerId, setReturnChargerId] = useState<string | null>(null)
 
@@ -35,12 +37,12 @@ export default function App() {
         {screen === 'energy-mix' && <EnergyMixScreen />}
         {screen === 'charging-window' && <ChargingWindowScreen />}
         {screen === 'chargers' && <ChargersScreen initialSelectedId={returnChargerId} renderReservation={charger => auth.accessToken
-            ? <CreateReservationForm key={charger.id} chargerId={charger.id} chargerName={charger.name} location={charger.location} accessToken={auth.accessToken} onSessionExpired={auth.expireSession} />
+            ? <div key={charger.id} className="space-y-6"><ChargerCalendar refreshVersion={calendarVersion} chargerId={charger.id} accessToken={auth.accessToken} onSessionExpired={auth.expireSession} /><CreateReservationForm onCreated={() => setCalendarVersion(value => value + 1)} key={charger.id} chargerId={charger.id} chargerName={charger.name} location={charger.location} accessToken={auth.accessToken} onSessionExpired={auth.expireSession} /></div>
             : <section aria-label="Selected charger" className="card border border-primary bg-base-100 shadow-sm">
                 <div className="card-body gap-4">
                     <h2 className="card-title">{charger.name}</h2>
                     <p className="text-base-content/70">{charger.location}</p>
-                    <p>Sign in to reserve this charger.</p>
+                    <p>Sign in to view reservations and reserve this charger.</p>
                     <div className="card-actions"><button type="button" className="btn btn-primary" onClick={() => {
                         setReturnScreen('chargers')
                         setReturnChargerId(charger.id)
@@ -50,5 +52,8 @@ export default function App() {
             </section>} />}
     </>
 }
+
+
+
 
 

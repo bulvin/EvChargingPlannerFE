@@ -7,14 +7,15 @@ interface Props {
     location: string
     accessToken: string | null
     onSessionExpired: () => void
+    onCreated?: () => void
 }
 
 const dateTime = new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'medium', timeStyle: 'short',
 })
 
-export function CreateReservationForm({ chargerId, chargerName, location, accessToken, onSessionExpired }: Props) {
-    const { startsAt, date, setDate, hour, setHour, durationHours, setDurationHours, endsAt, loading, error, reservationId, submit } = useCreateReservation(chargerId, accessToken, onSessionExpired)
+export function CreateReservationForm({ chargerId, chargerName, location, accessToken, onSessionExpired, onCreated }: Props) {
+    const { startsAt, date, setDate, hour, setHour, durationHours, setDurationHours, endsAt, loading, error, reservationId, submit } = useCreateReservation(chargerId, accessToken, onSessionExpired, onCreated)
     return <section aria-labelledby="reservation-heading" className="card border border-primary bg-base-100 shadow-sm">
         <div className="card-body gap-5">
             <h2 id="reservation-heading" className="card-title">Reserve {chargerName}</h2>
@@ -56,6 +57,7 @@ export function CreateReservationForm({ chargerId, chargerName, location, access
         </div>
     </section>
 }
+
 
 
 

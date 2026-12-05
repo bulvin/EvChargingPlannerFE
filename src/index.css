@@ -2,3 +2,8 @@
 @plugin "daisyui" {
     themes:  garden --default;
 }
+.booked-calendar::part(booked) {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+}

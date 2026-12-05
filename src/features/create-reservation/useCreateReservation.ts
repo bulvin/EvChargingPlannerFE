@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createReservation, ReservationAuthenticationError } from './reservationApi'
 
-export function useCreateReservation(chargerId: string, accessToken: string | null, onSessionExpired: () => void) {
+export function useCreateReservation(chargerId: string, accessToken: string | null, onSessionExpired: () => void, onCreated?: () => void) {
     const [date, setDate] = useState('')
     const [hour, setHour] = useState('')
     const startsAt = date && hour !== '' ? `${date}T${hour}:00` : ''
@@ -38,7 +38,10 @@ export function useCreateReservation(chargerId: string, accessToken: string | nu
         setLoading(true)
         try {
             const id = await createReservation({ chargerId, startsAt: startDate.toISOString(), durationHours }, accessToken)
-            if (mounted.current) setReservationId(id)
+            if (mounted.current) {
+                setReservationId(id)
+                onCreated?.()
+            }
         } catch (cause) {
             if (mounted.current && cause instanceof ReservationAuthenticationError) onSessionExpired()
             if (mounted.current) setError(cause instanceof Error ? cause.message : 'Unable to create reservation.')
@@ -50,6 +53,7 @@ export function useCreateReservation(chargerId: string, accessToken: string | nu
 
     return { startsAt, date, setDate, hour, setHour, durationHours, setDurationHours, endsAt, loading, error, reservationId, submit }
 }
+
 
 
 
