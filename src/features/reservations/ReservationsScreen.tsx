@@ -1,4 +1,5 @@
-﻿import { getReservationStatus, reservationStatusDisplay } from './reservationStatus'
+﻿import { CancelReservationAction } from './CancelReservationAction'
+import { getReservationStatus, reservationStatusDisplay } from './reservationStatus'
 import { useEffect, useState } from 'react'
 import { useReservations } from './useReservations'
 
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function ReservationsScreen({ accessToken, onSessionExpired }: Props) {
+    const [notice, setNotice] = useState<string | null>(null)
     const [now, setNow] = useState(() => Date.now())
     useEffect(() => {
         const timer = window.setInterval(() => setNow(Date.now()), 30_000)
@@ -23,6 +25,7 @@ export function ReservationsScreen({ accessToken, onSessionExpired }: Props) {
                 <h1 className="text-4xl font-bold tracking-tight">My reservations</h1>
                 <p className="text-base-content/70">Your charger reservations, ordered by start date, latest first.</p>
             </header>
+            {notice && <p role="status" className="alert alert-success">{notice}</p>}
             {loading ? <p role="status" className="flex items-center gap-3 py-12"><span aria-hidden="true" className="loading loading-spinner" />Loading reservations…</p>
                 : error ? <div role="alert" className="alert alert-error"><span>{error}</span><button type="button" className="btn btn-sm" onClick={retry}>Try again</button></div>
                 : data && <>
@@ -31,7 +34,8 @@ export function ReservationsScreen({ accessToken, onSessionExpired }: Props) {
                             <p className="text-sm text-base-content/70">{data.totalCount} {data.totalCount === 1 ? 'reservation' : 'reservations'}</p>
                             {data.items.length === 0 ? <p role="status" className="alert">No reservations on this page.</p> : <ul className="space-y-4">
                                 {data.items.map(reservation => {
-                                    const status = reservationStatusDisplay[getReservationStatus(reservation, now)]
+                                    const statusKey = getReservationStatus(reservation, now)
+                                    const status = reservationStatusDisplay[statusKey]
                                     return <li key={reservation.id} className="card border border-base-300 bg-base-100 shadow-sm">
                                         <div className="card-body gap-5">
                                             <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="card-title">{reservation.chargerName}</h2><span className={`badge ${status.badgeClass}`}>{status.label}</span></div>
@@ -41,6 +45,10 @@ export function ReservationsScreen({ accessToken, onSessionExpired }: Props) {
                                                 <div><dt className="text-sm text-base-content/60">End</dt><dd className="mt-1 font-semibold"><time dateTime={reservation.endsAt}>{dateTime.format(new Date(reservation.endsAt))}</time></dd></div>
                                                 <div><dt className="text-sm text-base-content/60">Duration</dt><dd className="mt-1 font-semibold">{reservation.durationHours} {reservation.durationHours === 1 ? 'hour' : 'hours'}</dd></div>
                                             </dl>
+                                            {statusKey === 'upcoming' && <CancelReservationAction reservationId={reservation.id} accessToken={accessToken} onSessionExpired={onSessionExpired} onCancelled={() => {
+                                                setNotice('Reservation cancelled successfully.')
+                                                retry()
+                                            }} />}
                                         </div>
                                     </li>
                                 })}
@@ -55,5 +63,6 @@ export function ReservationsScreen({ accessToken, onSessionExpired }: Props) {
         </div>
     </main>
 }
+
 
 

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useAbortableRequest } from '../../shared/hooks/useAbortableRequest'
 import { login } from './authApi'
 
 interface Session {
@@ -13,10 +12,19 @@ export function useAuth() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const busy = useRef(false)
-    const { start, cancel } = useAbortableRequest()
+    const mounted = useRef(false)
+    const requestVersion = useRef(0)
+
+    useEffect(() => {
+        mounted.current = true
+        return () => {
+            mounted.current = false
+            requestVersion.current += 1
+        }
+    }, [])
 
     function signOut() {
-        cancel()
+        requestVersion.current += 1
         setSession(null)
         setError(null)
         setLoading(false)
@@ -40,22 +48,23 @@ export function useAuth() {
     async function signIn(email: string, password: string) {
         if (busy.current) return false
         busy.current = true
-        const signal = start()
+        const version = ++requestVersion.current
         setLoading(true)
         setError(null)
         try {
-            const result = await login(email.trim(), password, signal)
-            if (signal.aborted) return false
+            const result = await login(email.trim(), password)
+            if (!mounted.current || version !== requestVersion.current) return false
             setSession({ accessToken: result.accessToken, email: email.trim(), expiresAt: Date.now() + result.expiresIn * 1000 })
             return true
         } catch (cause) {
-            if (!signal.aborted) setError(cause instanceof Error ? cause.message : 'Unable to sign in.')
+            if (mounted.current && version === requestVersion.current) setError(cause instanceof Error ? cause.message : 'Unable to sign in.')
             return false
         } finally {
-            busy.current = false
-            if (!signal.aborted) setLoading(false)
+            if (version === requestVersion.current) busy.current = false
+            if (mounted.current && version === requestVersion.current) setLoading(false)
         }
     }
 
     return { accessToken: session?.accessToken ?? null, email: session?.email ?? null, loading, error, signIn, signOut, expireSession }
 }
+

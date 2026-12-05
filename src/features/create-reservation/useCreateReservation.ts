@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react'
-import { useAbortableRequest } from '../../shared/hooks/useAbortableRequest'
+import { useEffect, useRef, useState } from 'react'
 import { createReservation, ReservationAuthenticationError } from './reservationApi'
 
 export function useCreateReservation(chargerId: string, accessToken: string | null, onSessionExpired: () => void) {
@@ -11,7 +10,11 @@ export function useCreateReservation(chargerId: string, accessToken: string | nu
     const [error, setError] = useState<string | null>(null)
     const [reservationId, setReservationId] = useState<string | null>(null)
     const submitting = useRef(false)
-    const { start } = useAbortableRequest()
+    const mounted = useRef(false)
+    useEffect(() => {
+        mounted.current = true
+        return () => { mounted.current = false }
+    }, [])
     const startDate = new Date(startsAt)
     const endsAt = Number.isFinite(startDate.getTime()) ? new Date(startDate.getTime() + durationHours * 3_600_000) : null
 
@@ -31,22 +34,22 @@ export function useCreateReservation(chargerId: string, accessToken: string | nu
             setError('Choose a duration between 1 and 6 hours.')
             return
         }
-        const signal = start()
         submitting.current = true
         setLoading(true)
         try {
-            const id = await createReservation({ chargerId, startsAt: startDate.toISOString(), durationHours }, accessToken, signal)
-            if (!signal.aborted) setReservationId(id)
+            const id = await createReservation({ chargerId, startsAt: startDate.toISOString(), durationHours }, accessToken)
+            if (mounted.current) setReservationId(id)
         } catch (cause) {
-            if (!signal.aborted && cause instanceof ReservationAuthenticationError) onSessionExpired()
-            if (!signal.aborted) setError(cause instanceof Error ? cause.message : 'Unable to create reservation.')
+            if (mounted.current && cause instanceof ReservationAuthenticationError) onSessionExpired()
+            if (mounted.current) setError(cause instanceof Error ? cause.message : 'Unable to create reservation.')
         } finally {
             submitting.current = false
-            if (!signal.aborted) setLoading(false)
+            if (mounted.current) setLoading(false)
         }
     }
 
     return { startsAt, date, setDate, hour, setHour, durationHours, setDurationHours, endsAt, loading, error, reservationId, submit }
 }
+
 
 

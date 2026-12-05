@@ -5,12 +5,11 @@ export interface LoginResponse {
     expiresIn: number
 }
 
-export async function login(email: string, password: string, signal: AbortSignal): Promise<LoginResponse> {
+export async function login(email: string, password: string): Promise<LoginResponse> {
     const response = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
-        signal,
     })
     if (!response.ok) {
         const problem: ProblemDetails | null = await response.json().catch(() => null)
@@ -19,3 +18,4 @@ export async function login(email: string, password: string, signal: AbortSignal
     }
     return response.json()
 }
+

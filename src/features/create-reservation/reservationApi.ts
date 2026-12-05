@@ -8,12 +8,11 @@ export interface ReservationRequest {
     durationHours: number
 }
 
-export async function createReservation(request: ReservationRequest, accessToken: string, signal: AbortSignal): Promise<string> {
+export async function createReservation(request: ReservationRequest, accessToken: string): Promise<string> {
     const response = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify(request),
-        signal,
     })
     if (!response.ok) {
         const problem: ProblemDetails | null = await response.json().catch(() => null)
@@ -24,4 +23,5 @@ export async function createReservation(request: ReservationRequest, accessToken
     }
     return response.json()
 }
+
 
