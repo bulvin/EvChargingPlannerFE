@@ -1,7 +1,9 @@
-﻿import { useChargers } from './useChargers'
+﻿import type { ReactNode } from 'react'
+import type { Charger } from './chargersApi'
+import { useChargers } from './useChargers'
 
-export function ChargersScreen() {
-    const { chargers, selectedId, selectCharger, selectedCharger, loading, error, retry } = useChargers()
+export function ChargersScreen({ renderReservation, initialSelectedId = null }: { renderReservation?: (charger: Charger) => ReactNode; initialSelectedId?: string | null }) {
+    const { chargers, selectedId, selectCharger, selectedCharger, loading, error, retry } = useChargers(initialSelectedId)
     return (
         <main className="min-h-screen bg-base-200 px-4 py-10 sm:px-8">
             <div className="mx-auto max-w-6xl space-y-8">
@@ -27,15 +29,18 @@ export function ChargersScreen() {
                                 </label>)}
                             </div>
                         </fieldset>
-                        {selectedCharger && <section role="status" aria-label="Selected charger" className="card border border-primary bg-base-100 shadow-sm">
+                        {selectedCharger && (renderReservation ? renderReservation(selectedCharger) : <section role="status" aria-label="Selected charger" className="card border border-primary bg-base-100 shadow-sm">
                             <div className="card-body">
                                 <h2 className="card-title">Selected charger</h2>
                                 <p className="font-semibold">{selectedCharger.name}</p>
                                 <p className="text-base-content/70">{selectedCharger.location}</p>
                             </div>
-                        </section>}
+                        </section>)}
                     </>}
             </div>
         </main>
     )
 }
+
+
+

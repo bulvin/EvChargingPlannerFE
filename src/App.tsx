@@ -1,3 +1,5 @@
+import { SignInForm, useAuth } from './features/auth'
+import { CreateReservationForm } from './features/create-reservation'
 import { ChargersScreen } from './features/chargers'
 import { useState } from 'react'
 import { EnergyMixScreen } from './features/energy-mix'
@@ -5,10 +7,36 @@ import { ChargingWindowScreen } from './features/charging-window'
 import { Navigation, type Screen } from './navigation/Navigation'
 
 export default function App() {
+    const auth = useAuth()
     const [screen, setScreen] = useState<Screen>('energy-mix')
+    const [returnChargerId, setReturnChargerId] = useState<string | null>(null)
+
+    async function signIn(email: string, password: string) {
+        const success = await auth.signIn(email, password)
+        if (success) setScreen('chargers')
+        return success
+    }
+
     return <>
-        <Navigation screen={screen} onNavigate={setScreen} />
-        {screen === 'energy-mix' ? <EnergyMixScreen /> : screen === 'charging-window' ? <ChargingWindowScreen /> : <ChargersScreen />}
+        <Navigation screen={screen} onNavigate={setScreen} signedInEmail={auth.email} onSignOut={auth.signOut} />
+        {screen === 'sign-in' && <main className="min-h-screen bg-base-200 py-10">
+            <SignInForm signedInEmail={auth.email} loading={auth.loading} error={auth.error} onSignIn={signIn} onSignOut={auth.signOut} />
+        </main>}
+        {screen === 'energy-mix' && <EnergyMixScreen />}
+        {screen === 'charging-window' && <ChargingWindowScreen />}
+        {screen === 'chargers' && <ChargersScreen initialSelectedId={returnChargerId} renderReservation={charger => auth.accessToken
+            ? <CreateReservationForm key={charger.id} chargerId={charger.id} chargerName={charger.name} location={charger.location} accessToken={auth.accessToken} onSessionExpired={auth.expireSession} />
+            : <section aria-label="Selected charger" className="card border border-primary bg-base-100 shadow-sm">
+                <div className="card-body gap-4">
+                    <h2 className="card-title">{charger.name}</h2>
+                    <p className="text-base-content/70">{charger.location}</p>
+                    <p>Sign in to reserve this charger.</p>
+                    <div className="card-actions"><button type="button" className="btn btn-primary" onClick={() => {
+                        setReturnChargerId(charger.id)
+                        setScreen('sign-in')
+                    }}>Sign in to reserve</button></div>
+                </div>
+            </section>} />}
     </>
 }
 

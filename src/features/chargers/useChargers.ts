@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { useAbortableRequest } from '../../shared/hooks/useAbortableRequest'
 import { getChargers, type Charger } from './chargersApi'
 
-export function useChargers() {
+export function useChargers(initialSelectedId: string | null = null) {
     const [chargers, setChargers] = useState<Charger[]>([])
-    const [selectedId, setSelectedId] = useState<string | null>(null)
+    const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
@@ -30,3 +30,5 @@ export function useChargers() {
     const selectedCharger = chargers.find(charger => charger.id === selectedId) ?? null
     return { chargers, selectedId, selectCharger: setSelectedId, selectedCharger, loading, error, retry }
 }
+
+
