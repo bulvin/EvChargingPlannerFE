@@ -1,3 +1,4 @@
+import { ReservationsScreen } from './features/reservations'
 import { SignInForm, useAuth } from './features/auth'
 import { CreateReservationForm } from './features/create-reservation'
 import { ChargersScreen } from './features/chargers'
@@ -11,9 +12,11 @@ export default function App() {
     const [screen, setScreen] = useState<Screen>('energy-mix')
     const [returnChargerId, setReturnChargerId] = useState<string | null>(null)
 
+    const [returnScreen, setReturnScreen] = useState<Screen>('chargers')
+
     async function signIn(email: string, password: string) {
         const success = await auth.signIn(email, password)
-        if (success) setScreen('chargers')
+        if (success) setScreen(returnScreen)
         return success
     }
 
@@ -22,6 +25,13 @@ export default function App() {
         {screen === 'sign-in' && <main className="min-h-screen bg-base-200 py-10">
             <SignInForm signedInEmail={auth.email} loading={auth.loading} error={auth.error} onSignIn={signIn} onSignOut={auth.signOut} />
         </main>}
+        {screen === 'reservations' && (auth.accessToken
+            ? <ReservationsScreen key={auth.accessToken} accessToken={auth.accessToken} onSessionExpired={auth.expireSession} />
+            : <main className="min-h-screen bg-base-200 px-4 py-10 sm:px-8"><div className="mx-auto max-w-6xl space-y-5">
+                <h1 className="text-4xl font-bold">My reservations</h1>
+                <p>Sign in to view your reservations.</p>
+                <button type="button" className="btn btn-primary" onClick={() => { setReturnScreen('reservations'); setScreen('sign-in') }}>Sign in</button>
+            </div></main>)}
         {screen === 'energy-mix' && <EnergyMixScreen />}
         {screen === 'charging-window' && <ChargingWindowScreen />}
         {screen === 'chargers' && <ChargersScreen initialSelectedId={returnChargerId} renderReservation={charger => auth.accessToken
@@ -32,6 +42,7 @@ export default function App() {
                     <p className="text-base-content/70">{charger.location}</p>
                     <p>Sign in to reserve this charger.</p>
                     <div className="card-actions"><button type="button" className="btn btn-primary" onClick={() => {
+                        setReturnScreen('chargers')
                         setReturnChargerId(charger.id)
                         setScreen('sign-in')
                     }}>Sign in to reserve</button></div>
@@ -39,4 +50,5 @@ export default function App() {
             </section>} />}
     </>
 }
+
 
