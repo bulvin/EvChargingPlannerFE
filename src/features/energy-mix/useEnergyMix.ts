@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useAbortableRequest } from '../../shared/hooks/useAbortableRequest'
 import { getEnergyMix, type DailyGenerationMix } from './energyMixApi'
 
 export function useEnergyMix() {
@@ -7,16 +8,18 @@ export function useEnergyMix() {
     const [error, setError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
 
+    const { start, cancel } = useAbortableRequest()
+
     useEffect(() => {
-        const controller = new AbortController()
-        getEnergyMix(controller.signal)
+        const signal = start()
+        getEnergyMix(signal)
             .then(setDays)
             .catch((cause: unknown) => {
-                if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Unable to load energy mix.')
+                if (!signal.aborted) setError(cause instanceof Error ? cause.message : 'Unable to load energy mix.')
             })
-            .finally(() => { if (!controller.signal.aborted) setLoading(false) })
-        return () => controller.abort()
-    }, [attempt])
+            .finally(() => { if (!signal.aborted) setLoading(false) })
+        return cancel
+    }, [attempt, start, cancel])
 
     function retry() {
         setError(null)
@@ -26,4 +29,5 @@ export function useEnergyMix() {
 
     return { days, loading, error, retry }
 }
+
 
