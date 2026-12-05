@@ -1,5 +1,5 @@
-import { HomePage } from './features/home/HomePage'
+import { EnergyMixScreen } from './features/energy-mix'
 
 export default function App() {
-  return <HomePage />
+  return <EnergyMixScreen />
 }
