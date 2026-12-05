@@ -19,5 +19,3 @@ export async function findChargingWindow(hours: number, signal: AbortSignal): Pr
     }
     return response.json()
 }
-
-
