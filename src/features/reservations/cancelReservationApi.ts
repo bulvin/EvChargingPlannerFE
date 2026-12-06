@@ -1,8 +1,9 @@
+﻿import { apiUrl } from '../../shared/api/apiUrl'
 import type { ProblemDetails } from '../../shared/api/ProblemDetails'
 import { ReservationsAuthenticationError } from './reservationsApi'
 
 export async function cancelReservation(id: string, accessToken: string): Promise<void> {
-    const response = await fetch(`/api/bookings/${encodeURIComponent(id)}`, {
+    const response = await fetch(apiUrl(`/bookings/${encodeURIComponent(id)}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${accessToken}` },
     })
@@ -13,4 +14,5 @@ export async function cancelReservation(id: string, accessToken: string): Promis
         throw response.status === 401 ? new ReservationsAuthenticationError(message) : new Error(message)
     }
 }
+
 

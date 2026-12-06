@@ -1,3 +1,4 @@
+﻿import { apiUrl } from '../../shared/api/apiUrl'
 import type { ProblemDetails } from '../../shared/api/ProblemDetails'
 
 export interface LoginResponse {
@@ -6,7 +7,7 @@ export interface LoginResponse {
 }
 
 export async function login(email: string, password: string): Promise<LoginResponse> {
-    const response = await fetch('/api/login', {
+    const response = await fetch(apiUrl('/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -18,4 +19,5 @@ export async function login(email: string, password: string): Promise<LoginRespo
     }
     return response.json()
 }
+
 

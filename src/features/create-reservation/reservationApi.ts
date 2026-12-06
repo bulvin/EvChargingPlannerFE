@@ -1,3 +1,4 @@
+﻿import { apiUrl } from '../../shared/api/apiUrl'
 import type { ProblemDetails } from '../../shared/api/ProblemDetails'
 
 export class ReservationAuthenticationError extends Error {}
@@ -9,7 +10,7 @@ export interface ReservationRequest {
 }
 
 export async function createReservation(request: ReservationRequest, accessToken: string): Promise<string> {
-    const response = await fetch('/api/bookings', {
+    const response = await fetch(apiUrl('/bookings'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify(request),
@@ -23,5 +24,6 @@ export async function createReservation(request: ReservationRequest, accessToken
     }
     return response.json()
 }
+
 
 

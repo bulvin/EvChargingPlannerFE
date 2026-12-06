@@ -1,3 +1,4 @@
+﻿import { apiUrl } from '../../shared/api/apiUrl'
 import type { ProblemDetails } from '../../shared/api/ProblemDetails'
 
 export interface Reservation {
@@ -23,7 +24,7 @@ export interface ReservationsPage {
 export class ReservationsAuthenticationError extends Error {}
 
 export async function getReservations(page: number, accessToken: string, signal: AbortSignal): Promise<ReservationsPage> {
-    const response = await fetch(`/api/bookings?page=${page}&pageSize=10`, {
+    const response = await fetch(apiUrl(`/bookings?page=${page}&pageSize=10`), {
         headers: { Authorization: `Bearer ${accessToken}` },
         signal,
     })
@@ -35,3 +36,4 @@ export async function getReservations(page: number, accessToken: string, signal:
     }
     return response.json()
 }
+

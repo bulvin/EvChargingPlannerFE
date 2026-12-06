@@ -1,3 +1,4 @@
+﻿import { apiUrl } from '../../shared/api/apiUrl'
 import type { ProblemDetails } from '../../shared/api/ProblemDetails'
 
 export interface ChargingWindow {
@@ -7,7 +8,7 @@ export interface ChargingWindow {
 }
 
 export async function findChargingWindow(hours: number, signal: AbortSignal): Promise<ChargingWindow> {
-    const response = await fetch(`/api/best-charging-window?chargingHours=${hours}`, { signal })
+    const response = await fetch(apiUrl(`/best-charging-window?chargingHours=${hours}`), { signal })
     if (!response.ok) {
         const problem: ProblemDetails | null = await response.json()
         
