@@ -1,8 +1,11 @@
 ﻿# EV Charging Planner — Frontend
 
-https://evchargingplannerfe.onrender.com/
-
 React + TypeScript + Vite, styled with Tailwind CSS and daisyUI. Compare energy mixes, find charging windows, and manage reservations.
+
+Demo Credentials:
+email: demo@example.com   password: Test12345!
+
+https://evchargingplannerfe.onrender.com/
 
 ## Run locally
 
