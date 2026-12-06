@@ -22,15 +22,15 @@ Open `http://localhost:5173`. Local API requests use Vite's `/api` proxy.
 
 - Vertical slices: each feature owns its UI/view, hook, API client, and exports; reusable code lives in `shared`, navigation in `navigation`.
 - Custom hooks manage state;
-- Cally reservation calendar, cancellation confirmation.
+- Cally reservation calendar
 - responsive views, DaisyUI for tailwindCSS components, good looking theme
-
 
 ## Checks and deployment
 
 ```sh
 npm test
 npm run build
+npm run preview
 ```
 
 Vitest + React Testing Library cover feature behavior with mocked HTTP.
